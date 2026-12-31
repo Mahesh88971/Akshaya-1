@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Instagram, Mail } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, type ReactNode, type Ref } from "react";
 
 import logoFull from "@/assets/brand/akshaya-logo-tagline.svg";
@@ -106,15 +107,32 @@ export function Shell({ children, phase = "open", logoRef, overlay }: Props) {
             ))}
           </nav>
           <div className="footer-contact">
-            {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
+            {contact.email && (
+              <a
+                className="footer-icon-link"
+                href={`mailto:${contact.email}`}
+                aria-label={`Email ${contact.email}`}
+                title={contact.email}
+              >
+                <Mail aria-hidden="true" />
+              </a>
+            )}
             {contact.phone && (
               <a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}>{contact.phone}</a>
             )}
             {contact.address && <address>{contact.address}</address>}
             <WhatsApp />
             {contact.social.map(({ label, url }) => (
-              <a key={url} href={url} target="_blank" rel="noreferrer">
-                {label}
+              <a
+                key={url}
+                className="footer-icon-link"
+                href={url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={label}
+                title={label}
+              >
+                <Instagram aria-hidden="true" />
               </a>
             ))}
             <ButtonLink to="/contact">Get a Quote</ButtonLink>

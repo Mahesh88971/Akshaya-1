@@ -1749,6 +1749,19 @@ html.is-locked {
   align-content: start;
   justify-items: start;
 }
+.footer-contact .footer-icon-link {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+.footer-icon-link svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.8;
+}
 .footer address {
   font-style: normal;
 }

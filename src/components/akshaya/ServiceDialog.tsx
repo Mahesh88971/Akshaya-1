@@ -58,7 +58,7 @@ export function ServiceDialog({ service, onClose, onStart }: Props) {
               <li key={item}>{item}</li>
             ))}
           </ul>
-          <Button onClick={() => leave(() => onStart(service))}>Start a Project</Button>
+          <Button onClick={() => leave(() => onStart(service))}>Get a Quote</Button>
         </div>
         <button type="button" className="sheet-close" onClick={() => leave()} aria-label="Close">
           <svg viewBox="0 0 20 20" aria-hidden="true">

@@ -144,7 +144,7 @@ export function Header({ logoRef }: { logoRef?: Ref<HTMLImageElement> | undefine
           })}
         </nav>
         <div className="header-cta">
-          <ButtonLink to="/contact">Start a Project</ButtonLink>
+          <ButtonLink to="/contact">Get a Quote</ButtonLink>
         </div>
         <button
           ref={toggle}
@@ -176,7 +176,7 @@ export function Header({ logoRef }: { logoRef?: Ref<HTMLImageElement> | undefine
           ))}
         </nav>
         <ButtonLink to="/contact" onClick={shut}>
-          Start a Project
+          Get a Quote
         </ButtonLink>
       </div>
     </header>

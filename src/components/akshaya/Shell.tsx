@@ -117,7 +117,7 @@ export function Shell({ children, phase = "open", logoRef, overlay }: Props) {
                 {label}
               </a>
             ))}
-            <ButtonLink to="/contact">Start a Project</ButtonLink>
+            <ButtonLink to="/contact">Get a Quote</ButtonLink>
           </div>
         </div>
         <div className="wrap footer-base">

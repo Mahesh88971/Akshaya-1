@@ -46,7 +46,7 @@ export function ServicesPage() {
                   ))}
                 </ul>
                 <ButtonLink to="/contact" search={{ service: item.id }}>
-                  Start a Project
+                  Get a Quote
                 </ButtonLink>
               </div>
             </li>

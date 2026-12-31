@@ -48,6 +48,36 @@ export type Enquiry = z.infer<typeof enquirySchema>;
 export type EnquiryField = keyof Enquiry;
 export type EnquiryErrors = Partial<Record<EnquiryField, string>>;
 
+export const DEFAULT_ENQUIRY_TO = "Akshaya.admininfo@gmail.com";
+
+export function createEnquiryMailto(enquiry: Enquiry): string {
+  const business = enquiry.role === "business";
+  const subject = business
+    ? "New Project Enquiry | Akshaya Creative Network"
+    : "New Creative Introduction | Akshaya Creative Network";
+  const body = [
+    business ? "AKSHAYA – NEW PROJECT ENQUIRY" : "AKSHAYA – NEW CREATIVE INTRODUCTION",
+    "",
+    `Name: ${enquiry.name}`,
+    `Email: ${enquiry.email}`,
+    `Phone: ${enquiry.phone || "Not provided"}`,
+    `Company: ${enquiry.company || "Not provided"}`,
+    `Location: ${enquiry.location || "Not provided"}`,
+    `${business ? "Selected services" : "Creative services"}: ${enquiry.services.join(", ") || "None selected"}`,
+    ...(business
+      ? [
+          `Project budget: ${enquiry.budget || "Not provided"}`,
+          `Expected timeline: ${enquiry.timeline || "Not provided"}`,
+        ]
+      : []),
+    "",
+    business ? "PROJECT DESCRIPTION" : "ABOUT THEIR WORK",
+    enquiry.message,
+  ].join("\n");
+  const params = new URLSearchParams({ subject, body });
+  return `mailto:${DEFAULT_ENQUIRY_TO}?${params.toString()}`;
+}
+
 /** The hidden field that only automated senders fill in. */
 export const TRAP = "referral_note";
 

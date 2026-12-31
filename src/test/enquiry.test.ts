@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { services } from "@/components/akshaya/content";
-import { serviceOptions, TRAP } from "@/lib/enquiry";
+import {
+  createEnquiryMailto,
+  DEFAULT_ENQUIRY_TO,
+  enquirySchema,
+  serviceOptions,
+  TRAP,
+} from "@/lib/enquiry";
 import { handleEnquiry } from "@/lib/enquiry-endpoint.server";
 
 const brief = {
@@ -50,6 +56,24 @@ afterEach(() => {
 describe("POST /api/enquiry", () => {
   it("offers every service on the site", () => {
     for (const service of services) expect(serviceOptions).toContain(service.title);
+  });
+
+  describe("enquiry email draft", () => {
+    it("includes the validated brief in an email draft to the configured default recipient", () => {
+      const url = new URL(createEnquiryMailto(enquirySchema.parse(brief)));
+      const body = url.searchParams.get("body");
+
+      expect(url.protocol).toBe("mailto:");
+      expect(url.pathname).toBe(DEFAULT_ENQUIRY_TO);
+      expect(url.searchParams.get("subject")).toBe(
+        "New Project Enquiry | Akshaya Creative Network",
+      );
+      expect(body).toContain(brief.name);
+      expect(body).toContain(brief.email);
+      expect(body).toContain(brief.services.join(", "));
+      expect(body).toContain(brief.message);
+      expect(body).toContain(brief.budget);
+    });
   });
 
   it("emails every field to the admin, with the customer as reply-to", async () => {

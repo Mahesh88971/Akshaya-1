@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 
 import {
+  createEnquiryMailto,
   enquiryErrors,
   enquirySchema,
   serviceOptions,
-  TRAP,
   type EnquiryErrors,
   type EnquiryField,
 } from "@/lib/enquiry";
@@ -18,16 +18,6 @@ interface Props {
   chosen: string[];
   onChosen: (chosen: string[]) => void;
 }
-
-type Failure = "failed" | "too-many";
-
-const failures: Record<Failure, string> = {
-  failed: "Something went wrong while submitting your brief. Please try again.",
-  "too-many": "You have sent several briefs in a short time. Please try again in a few minutes.",
-};
-
-/** Longer than the server waits for the email provider, so its answer arrives first. */
-const PATIENCE = 20_000;
 
 /** The fields in the order they appear, to move to the first one that needs attention. */
 const order: EnquiryField[] = [
@@ -44,25 +34,21 @@ const order: EnquiryField[] = [
 
 export function EnquiryForm({ role, onRole, chosen, onChosen }: Props) {
   const [errors, setErrors] = useState<EnquiryErrors>({});
-  const [sent, setSent] = useState(false);
-  const [failure, setFailure] = useState<Failure | null>(null);
-  const [busy, setBusy] = useState(false);
-  const sending = useRef(false);
+  const [draft, setDraft] = useState<string | null>(null);
   const note = useRef<HTMLDivElement>(null);
   const business = role === "business";
 
   useEffect(() => {
-    if (sent) note.current?.focus();
-  }, [sent]);
+    if (draft) note.current?.focus();
+  }, [draft]);
 
   const toggle = (title: string) => {
     onChosen(chosen.includes(title) ? chosen.filter((t) => t !== title) : [...chosen, title]);
     setErrors(({ services: _, ...rest }) => rest);
   };
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending.current) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const read = (key: string) => String(data.get(key) ?? "");
@@ -73,7 +59,6 @@ export function EnquiryForm({ role, onRole, chosen, onChosen }: Props) {
       if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
     };
 
-    setFailure(null);
     const checked = enquirySchema.safeParse({
       role,
       name: read("name"),
@@ -91,35 +76,7 @@ export function EnquiryForm({ role, onRole, chosen, onChosen }: Props) {
       return;
     }
     setErrors({});
-
-    sending.current = true;
-    setBusy(true);
-    try {
-      const response = await fetch("/api/enquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...checked.data, [TRAP]: read(TRAP) }),
-        signal: AbortSignal.timeout(PATIENCE),
-      });
-      const result = (await response.json().catch(() => null)) as {
-        ok?: boolean;
-        fields?: EnquiryErrors;
-      } | null;
-      if (response.ok && result?.ok) {
-        form.reset();
-        onChosen([]);
-        setSent(true);
-      } else if (result?.fields) {
-        refuse(result.fields);
-      } else {
-        setFailure(response.status === 429 ? "too-many" : "failed");
-      }
-    } catch {
-      setFailure("failed");
-    } finally {
-      sending.current = false;
-      setBusy(false);
-    }
+    setDraft(createEnquiryMailto(checked.data));
   }
 
   const problem = (key: EnquiryField) =>
@@ -147,9 +104,8 @@ export function EnquiryForm({ role, onRole, chosen, onChosen }: Props) {
       <form
         noValidate
         onSubmit={submit}
-        inert={sent}
-        aria-busy={busy}
-        className={sent ? "is-away" : undefined}
+        inert={draft !== null}
+        className={draft ? "is-away" : undefined}
       >
         <fieldset className="switch">
           <legend className="sr">I am</legend>
@@ -222,29 +178,29 @@ export function EnquiryForm({ role, onRole, chosen, onChosen }: Props) {
           </label>
           {problem("message")}
         </div>
-        <div className="sr" aria-hidden="true">
-          <label htmlFor="enquiry-trap">Leave this empty</label>
-          <input id="enquiry-trap" name={TRAP} tabIndex={-1} autoComplete="off" />
-        </div>
         <div className="form-end">
-          <div role="alert">{failure && <p className="form-failure">{failures[failure]}</p>}</div>
-          <Button type="submit" disabled={busy} busy={busy}>
-            {busy ? "Sending Your Brief..." : business ? "Send Your Brief" : "Introduce Yourself"}
+          <Button type="submit">
+            {business ? "Create Email Draft" : "Introduce Yourself by Email"}
           </Button>
           <WhatsApp />
         </div>
       </form>
 
-      {sent && (
+      {draft && (
         <div className="outcome" ref={note} tabIndex={-1} role="status">
           <svg viewBox="0 0 120 60" aria-hidden="true">
             <path d="M4 34C24 10 40 54 60 34S96 14 116 30" pathLength={1} />
           </svg>
-          <h3>Thank you.</h3>
-          <p>Your brief has been submitted successfully. Our team will get back to you shortly.</p>
+          <h3>Your email draft is ready.</h3>
+          <p>
+            Open it in your email app and press Send. Your brief has not been sent until you do.
+          </p>
           <div className="outcome-actions">
-            <button type="button" className="text-link" onClick={() => setSent(false)}>
-              Send another brief
+            <a className="text-link" href={draft}>
+              Open email draft
+            </a>
+            <button type="button" className="text-link" onClick={() => setDraft(null)}>
+              Edit your brief
             </button>
           </div>
         </div>

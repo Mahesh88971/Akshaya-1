@@ -28,22 +28,12 @@ The production server is built with Nitro's Vercel preset. In Vercel, use
 the build command. Leave the output directory unset so Vercel uses Nitro's
 generated deployment output.
 
-## Enquiry email
+## Enquiry form
 
-"Send Your Brief" posts to `/api/enquiry`, which checks the details and emails them through
-[Resend](https://resend.com). Until `RESEND_API_KEY` is set, visitors see an error and nothing is sent.
-
-1. Create a Resend account and an API key with sending access.
-2. Verify your domain in Resend (Domains, then add the DNS records it shows).
-3. Set the variables from `.env.example` in Vercel (Settings, Environment Variables) and redeploy.
-   For local work, copy `.env.example` to `.env.local` and restart the dev server.
-4. Send a test brief and confirm it arrives, checking the spam folder too.
-
-To test before a domain is verified, create the Resend account with the address that receives the
-enquiries: Resend's test sender only delivers to the account's own address.
-
-Repeat senders are limited to 5 briefs in 10 minutes per server instance. For a strict limit, add a
-rate limit rule for `/api/enquiry` in the Vercel firewall.
+The form validates the brief and creates an email draft addressed to
+`Akshaya.admininfo@gmail.com`. The visitor must open the draft in their configured email app and
+press Send; the website cannot confirm that the email was delivered. This works without an email
+provider API key.
 
 ## Content to replace before launch
 

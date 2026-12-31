@@ -1,8 +1,7 @@
 import { createHash } from "node:crypto";
 
-import type { Enquiry } from "./enquiry";
+import { DEFAULT_ENQUIRY_TO, type Enquiry } from "./enquiry";
 
-const DEFAULT_TO = "Akshaya.admininfo@gmail.com";
 /** Resend's shared test sender. It only delivers to the Resend account's own address. */
 const DEFAULT_FROM = "Akshaya Website <onboarding@resend.dev>";
 const TIMEOUT = 10_000;
@@ -123,7 +122,7 @@ export async function sendEnquiry(enquiry: Enquiry): Promise<"sent" | "failed" |
 
   const body = JSON.stringify({
     from: process.env["ENQUIRY_FROM"] || DEFAULT_FROM,
-    to: [process.env["ENQUIRY_TO"] || DEFAULT_TO],
+    to: [process.env["ENQUIRY_TO"] || DEFAULT_ENQUIRY_TO],
     reply_to: enquiry.email,
     ...composeEnquiry(enquiry),
   });

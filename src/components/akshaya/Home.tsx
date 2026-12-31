@@ -124,7 +124,6 @@ export function Home() {
               meaningful visual experiences.
             </p>
             <div className="hero-actions">
-              <ButtonLink to="/contact">Hire Creators</ButtonLink>
               <ButtonLink tone="line" to="/contact" search={{ role: "creative" }}>
                 Connect With Akshaya Creative Network
               </ButtonLink>

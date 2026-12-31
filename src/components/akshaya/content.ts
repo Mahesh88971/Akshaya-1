@@ -9,11 +9,11 @@ import type { PhotoName } from "./photos";
  * - `social`: full addresses of the official profiles. Shown in the footer.
  */
 export const contact = {
-  email: "",
+  email: "Akshaya.admininfo@gmail.com",
   phone: "",
   address: "",
   whatsapp: "",
-  social: [] as { label: string; url: string }[],
+  social: [{ label: "Instagram", url: "https://www.instagram.com/_akshaya.official_/" }],
 };
 
 export type ArtName = "shoot" | "video" | "edit" | "motion" | "brand" | "web";

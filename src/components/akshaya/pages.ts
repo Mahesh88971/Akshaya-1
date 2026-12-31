@@ -5,6 +5,7 @@ export const pages = [
   { label: "Home", to: "/" },
   { label: "Services", to: "/services" },
   { label: "How It Works", to: "/how-it-works" },
+  { label: "Featured Work", to: "/featured-work" },
   { label: "Creative Network", to: "/network" },
   { label: "About", to: "/about" },
   { label: "FAQ", to: "/faq" },

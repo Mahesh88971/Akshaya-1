@@ -8,7 +8,7 @@ import { Shell } from "./Shell";
 import { Reasons } from "./Reasons";
 import { FormStage, Stage } from "./Stage";
 import { StepCards } from "./StepCards";
-import { questions, services, story } from "./content";
+import { questions, services, story, works } from "./content";
 import { delay } from "./motion";
 import type { ContactSearch } from "./pages";
 import { ButtonLink, Photo } from "./parts";
@@ -192,6 +192,41 @@ export function FaqPage() {
           </div>
         </div>
       </section>
+    </Shell>
+  );
+}
+
+export function WorkPage() {
+  return (
+    <Shell>
+      <Stage picture={{ photo: "desk" }} title="Featured Work.">
+        <p>Projects, reels and designs made by people who care how they turn out.</p>
+      </Stage>
+      <section className="block">
+        <ul className="wrap works">
+          {works.map((work) => (
+            <li key={work.title}>
+              <figure>
+                <div className="opens">
+                  {"film" in work ? (
+                    <Loop name={work.film} />
+                  ) : (
+                    <Photo name={work.photo} sizes="(max-width: 819px) 94vw, 58vw" />
+                  )}
+                </div>
+                <figcaption>
+                  <strong>{work.title}</strong>
+                  <span>
+                    {work.kind}
+                    {work.sample && " (sample)"}
+                  </span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <Invitation />
     </Shell>
   );
 }

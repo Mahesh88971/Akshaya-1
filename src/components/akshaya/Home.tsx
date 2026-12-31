@@ -1,19 +1,11 @@
-import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import logoMark from "@/assets/brand/akshaya-logo.svg";
 import tagline from "@/assets/brand/layer-tagline.svg";
 import introFilm from "@/assets/videos/logo-intro-akshaya-v3.mp4";
-import { Crafts } from "./Crafts";
 import { Loop } from "./Loop";
-import { Invitation } from "./Invitation";
-import { Reasons } from "./Reasons";
 import { Reel } from "./Reel";
-import { ServiceCards } from "./ServiceCards";
-import { ServiceDialog } from "./ServiceDialog";
 import { Shell, useBrowserLayoutEffect } from "./Shell";
-import { StepCards } from "./StepCards";
-import { works, type Service } from "./content";
 import type { FilmName } from "./films";
 import { delay, markOpeningSeen, openingSeen, prefersStill } from "./motion";
 import { playOpening, restingWater } from "./opening";
@@ -31,8 +23,6 @@ export function Home() {
   const [phase, setPhase] = useState<"opening" | "arriving" | "open">("opening");
   // True once the logo film has played in this visit, so the reel opens with its montage.
   const [first, setFirst] = useState(false);
-  const [service, setService] = useState<Service | null>(null);
-  const navigate = useNavigate();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const logo = useRef<HTMLImageElement>(null);
@@ -180,68 +170,6 @@ export function Home() {
         </div>
       </section>
 
-      <ServiceCards onOpen={setService} />
-
-      <Crafts />
-
-      <section className="block">
-        <div className="wrap section-head">
-          <h2 className="display rv">How It Works</h2>
-          <div className="rv" style={delay(0.1)}>
-            <p>Three clear steps, from idea to execution.</p>
-            <ButtonLink tone="line" to="/how-it-works">
-              See How It Works
-            </ButtonLink>
-          </div>
-        </div>
-        <StepCards heading="h3" />
-      </section>
-
-      <section className="block">
-        <div className="wrap section-head">
-          <h2 className="display rv">Featured Work</h2>
-          <p className="rv" style={delay(0.1)}>
-            Projects, reels and designs, made by people who care how they turn out.
-          </p>
-        </div>
-        <ul className="wrap works">
-          {works.map((work) => (
-            <li key={work.title}>
-              <figure>
-                <div className="opens">
-                  {"film" in work ? (
-                    <Loop name={work.film} />
-                  ) : (
-                    <Photo name={work.photo} sizes="(max-width: 819px) 94vw, 58vw" />
-                  )}
-                </div>
-                <figcaption>
-                  <strong>{work.title}</strong>
-                  <span>
-                    {work.kind}
-                    {work.sample && " (sample)"}
-                  </span>
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="block">
-        <div className="wrap section-head">
-          <h2 className="display rv">Why Akshaya</h2>
-        </div>
-        <Reasons heading="h3" />
-      </section>
-
-      <Invitation withForm />
-
-      <ServiceDialog
-        service={service}
-        onClose={() => setService(null)}
-        onStart={(picked) => void navigate({ to: "/contact", search: { service: picked.id } })}
-      />
     </Shell>
   );
 }

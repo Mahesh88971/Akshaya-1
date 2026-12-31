@@ -1,40 +1,43 @@
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 
-import { prefersStill } from "./motion";
+import { EnquiryForm, type Role } from "./EnquiryForm";
+import { Loop } from "./Loop";
+import { FormStage } from "./Stage";
 import { ButtonLink } from "./parts";
-import { createWater, trailRipples } from "./water";
 
-/** The closing call to action, over the same water as the opening. */
-export function Invitation() {
-  const area = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+/** The enquiry form with its choices, starting empty. */
+function StartForm() {
+  const [role, setRole] = useState<Role>("business");
+  const [chosen, setChosen] = useState<string[]>([]);
+  return <EnquiryForm role={role} onRole={setRole} chosen={chosen} onChosen={setChosen} />;
+}
 
-  useEffect(() => {
-    if (!canvas.current || !area.current) return;
-    const still = prefersStill();
-    const water = createWater(
-      canvas.current,
-      { ox: 0, oy: -0.32, angle: 0.05, scale: 1.05, flow: 6, pool: -1, strands: 0 },
-      { still },
+/** The closing call to action over film; with the form on the home page. */
+export function Invitation({ withForm = false }: { withForm?: boolean }) {
+  const words = (
+    <>
+      <h2 className="display rv">Have an Idea Worth Creating?</h2>
+      <p className="rv">
+        Let's bring the right creative minds together and make something meaningful.
+      </p>
+    </>
+  );
+  if (withForm) {
+    return (
+      <FormStage words={words} picture={{ film: "dance" }}>
+        <StartForm />
+      </FormStage>
     );
-    if (!water) return;
-    const stopTrail = still ? undefined : trailRipples(area.current, water);
-    return () => {
-      stopTrail?.();
-      water.destroy();
-    };
-  }, []);
-
+  }
   return (
-    <section className="finale" ref={area}>
-      <canvas className="water" ref={canvas} aria-hidden="true" />
-      <div className="wrap finale-copy">
-        <h2 className="display rv">Have an Idea Worth Creating?</h2>
-        <p className="rv">
-          Let's bring the right creative minds together and make something meaningful.
-        </p>
-        <div className="rv">
-          <ButtonLink to="/contact">Let's Start Your Project</ButtonLink>
+    <section className="finale">
+      <div className="frame on-film">
+        <Loop name="film" />
+        <div className="finale-copy">
+          {words}
+          <div className="rv">
+            <ButtonLink to="/contact">Let's Start Your Project</ButtonLink>
+          </div>
         </div>
       </div>
     </section>

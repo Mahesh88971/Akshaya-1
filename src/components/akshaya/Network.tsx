@@ -1,10 +1,6 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 
 import { crafts, opportunities } from "./content";
-
-/** One thread colour for each craft, light enough to carry dark text. */
-const threads = ["#f2a000", "#f58ab5", "#8fcb6c", "#8cc6f0", "#ffd57f", "#f7bfd6"];
-const thread = (craft = 0) => ({ "--thread": threads[craft] }) as CSSProperties;
 
 const ROW = 100;
 const HEIGHT = ROW * opportunities.length;
@@ -27,7 +23,7 @@ export function Network() {
     <div className="network rv">
       <ul className="network-side" aria-label="Opportunities">
         {opportunities.map((item, i) => (
-          <li key={item.text} style={thread(item.craft)}>
+          <li key={item.text}>
             <button
               type="button"
               aria-pressed={i === active}
@@ -50,11 +46,7 @@ export function Network() {
         {[...opportunities.keys()]
           .sort((a, b) => Number(a === active) - Number(b === active))
           .map((i) => (
-            <g
-              key={i}
-              className={i === active ? "is-active" : undefined}
-              style={thread(opportunities[i]?.craft)}
-            >
+            <g key={i} className={i === active ? "is-active" : undefined}>
               {[-1, 0, 1].map((offset) => (
                 <path
                   key={offset}
@@ -67,7 +59,7 @@ export function Network() {
       </svg>
       <ul className="network-side network-crafts" aria-label="Creative professionals">
         {crafts.map((craft, i) => (
-          <li key={craft} style={thread(i)}>
+          <li key={craft}>
             <button
               type="button"
               aria-pressed={i === activeCraft}

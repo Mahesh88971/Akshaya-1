@@ -13,18 +13,11 @@ const menus: Record<string, "services" | "network"> = {
 };
 
 export function Header({ logoRef }: { logoRef?: Ref<HTMLImageElement> | undefined }) {
-  const [solid, setSolid] = useState(false);
   const [panel, setPanel] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const timer = useRef(0);
   const toggle = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const bar = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!menu && !panel) return;
@@ -49,6 +42,22 @@ export function Header({ logoRef }: { logoRef?: Ref<HTMLImageElement> | undefine
     };
   }, [menu]);
 
+  // Clear over the picture at the top of a page; below it, away while reading on and
+  // back, on the page's own colour, as soon as the visitor scrolls up.
+  useEffect(() => {
+    let before = window.scrollY;
+    const read = () => {
+      const y = window.scrollY;
+      const el = bar.current;
+      if (!el || Math.abs(y - before) < 4) return;
+      const over = y < window.innerHeight * 0.5;
+      el.dataset["state"] = over ? "film" : y < before ? "solid" : "away";
+      before = y;
+    };
+    window.addEventListener("scroll", read, { passive: true });
+    return () => window.removeEventListener("scroll", read);
+  }, []);
+
   // A short delay on leaving forgives a wandering pointer.
   const hold = (name: string | null) => {
     window.clearTimeout(timer.current);
@@ -61,8 +70,8 @@ export function Header({ logoRef }: { logoRef?: Ref<HTMLImageElement> | undefine
   };
 
   return (
-    <header className={`header${solid || panel || menu ? " is-solid" : ""}`}>
-      <div className="header-bar wrap">
+    <header className={menu ? "header is-menu" : "header"} data-state="film" ref={bar}>
+      <div className="header-bar">
         <Link to="/" className="header-logo" aria-label="Akshaya, home" onClick={shut}>
           <img ref={logoRef} src={logo} alt="Akshaya" width={832} height={822} />
         </Link>

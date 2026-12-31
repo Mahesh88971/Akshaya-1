@@ -15,7 +15,9 @@ const FILM_CUE = 5.1;
 /** Seconds to wait for the film to start before continuing without it. */
 const PATIENCE = 5;
 /** Seconds from the film's last frame to a settled hero. */
-const HANDOVER = 1.7;
+const HANDOVER = 1.4;
+/** The film runs a little faster than recorded, so the whole show fits in ten seconds. */
+const PACE = 1.2;
 /** The page is never held longer than this, however slowly the browser is drawing. */
 const LIMIT = 15;
 /** Extra seconds the still logo is shown when the film could not play. */
@@ -36,7 +38,7 @@ interface Stage {
  *
  * The film ends on the official artwork. The vector logo is laid exactly over that
  * last frame (see .opening-lockup), so the swap cannot be seen; it then travels to
- * the navigation at a uniform scale while the water flows into the hero. A click, a
+ * the navigation at a uniform scale while the first object goes together. A click, a
  * key or a scroll moves straight to the handover. A finger does not: touching the water
  * makes ripples, and only the skip button skips. If the film cannot play (some phones
  * refuse while saving power), the logo rises from the water instead.
@@ -123,10 +125,8 @@ export function playOpening({ water, overlay, home, onReveal, onDone }: Stage): 
       if (film && !paint) film.style.opacity = String(1 - fade);
       if (screen) screen.style.opacity = String(1 - fade);
       if (tagline) tagline.style.opacity = String(1 - clamp((t - hold) / 0.3));
-      if (water)
-        water.params.flow = mix(-1.3, 1.7, clamp((t - portrait - 0.15) / (HANDOVER - 0.15)));
 
-      if (!revealed && t > end - 0.8) {
+      if (!revealed && t > end - 0.6) {
         revealed = true;
         onReveal();
       }
@@ -139,7 +139,6 @@ export function playOpening({ water, overlay, home, onReveal, onDone }: Stage): 
   };
 
   const finish = () => {
-    if (water) Object.assign(water.params, restingWater(water.aspect()));
     stop();
     onDone();
   };
@@ -173,6 +172,7 @@ export function playOpening({ water, overlay, home, onReveal, onDone }: Stage): 
   drop(1.5);
   if (film) {
     film.muted = true;
+    film.playbackRate = PACE;
     film.play().catch((error: unknown) => {
       // Interrupted by our own pause() is fine; anything else means no autoplay.
       if (!(error instanceof DOMException && error.name === "AbortError")) missing();

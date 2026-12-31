@@ -1,15 +1,19 @@
+import type { FilmName } from "./films";
+import type { PhotoName } from "./photos";
+
 /**
- * Contact details. Leave a value empty until it is confirmed: empty details are
- * never shown, and the enquiry form tells visitors honestly when it cannot send.
+ * Contact details. Leave a value empty until it is confirmed: empty details are never
+ * shown. Where enquiries are sent is a server setting instead; see .env.example.
  *
- * - `endpoint`: URL that accepts a JSON POST of the enquiry (preferred).
- * - `email`: used in the footer, and as a fallback that opens the visitor's mail app.
+ * - `whatsapp`: number with country code, digits only. Shows the WhatsApp links.
+ * - `social`: full addresses of the official profiles. Shown in the footer.
  */
 export const contact = {
-  endpoint: "",
   email: "",
   phone: "",
   address: "",
+  whatsapp: "",
+  social: [] as { label: string; url: string }[],
 };
 
 export type ArtName = "shoot" | "video" | "edit" | "motion" | "brand" | "web";
@@ -20,11 +24,14 @@ export interface Service {
   text: string;
   detail: string;
   includes: string[];
+  /** The loop shown with it; see films.ts. */
+  film: FilmName;
 }
 
 export const services: Service[] = [
   {
     id: "shoot",
+    film: "set",
     title: "Advertisement Shoots",
     text: "Bring your brand story to life through compelling visual campaigns and professional advertisement shoots.",
     detail:
@@ -38,6 +45,7 @@ export const services: Service[] = [
   },
   {
     id: "video",
+    film: "film",
     title: "Video Production",
     text: "Transform ideas into engaging visual stories through thoughtful production and creative execution.",
     detail:
@@ -51,6 +59,7 @@ export const services: Service[] = [
   },
   {
     id: "edit",
+    film: "cut",
     title: "Video Editing",
     text: "Give every frame its purpose with refined editing, storytelling and seamless visual flow.",
     detail:
@@ -64,6 +73,7 @@ export const services: Service[] = [
   },
   {
     id: "motion",
+    film: "powder",
     title: "Animation & Motion Graphics",
     text: "Add movement, personality and clarity to your message through expressive animation.",
     detail:
@@ -77,6 +87,7 @@ export const services: Service[] = [
   },
   {
     id: "brand",
+    film: "draw",
     title: "Graphic Design & Branding",
     text: "Create a distinctive visual identity that communicates your brand with clarity and character.",
     detail:
@@ -85,6 +96,7 @@ export const services: Service[] = [
   },
   {
     id: "web",
+    film: "wire",
     title: "Web Development",
     text: "Build meaningful digital experiences that connect your brand with the people who matter.",
     detail:
@@ -93,19 +105,21 @@ export const services: Service[] = [
   },
 ];
 
-export const steps = [
+export const steps: { word: string; photo?: PhotoName; title: string; text: string }[] = [
   {
-    label: "Step 01",
+    word: "Discover",
+    photo: "plan",
     title: "Share Your Vision",
     text: "Tell us what you want to create, your objectives and the vision behind your project.",
   },
   {
-    label: "Step 02",
+    word: "Connect",
+    photo: "team",
     title: "Connect With Creative Talent",
     text: "We help connect your requirements with suitable creative professionals.",
   },
   {
-    label: "Step 03",
+    word: "Create",
     title: "Bring Your Idea to Life",
     text: "Move from concept to execution through creative collaboration and quality-focused work.",
   },
@@ -130,29 +144,101 @@ export const crafts = [
   "Designers",
 ];
 
-export const reasons = [
+/** The crafts in the network, each with the skills it brings. */
+export const talent: { craft: string; skills: string[]; photo: PhotoName }[] = [
+  {
+    craft: "Directors & filmmakers",
+    skills: ["Brand films", "Interviews", "Event stories", "Sound recording"],
+    photo: "video",
+  },
+  {
+    craft: "Photographers",
+    skills: ["Campaign shoots", "Lighting", "Styling", "Product and people"],
+    photo: "shoot",
+  },
+  {
+    craft: "Editors",
+    skills: ["Story and structure", "Colour grading", "Sound and music"],
+    photo: "edit",
+  },
+  {
+    craft: "Animators",
+    skills: ["Explainer animation", "Logo and title motion", "Characters"],
+    photo: "motion",
+  },
+  {
+    craft: "Designers",
+    skills: ["Logo and identity", "Brand guidelines", "Print and packaging"],
+    photo: "sketch",
+  },
+  {
+    craft: "Web developers",
+    skills: ["Interface design", "Website development", "Online stores"],
+    photo: "web",
+  },
+];
+
+/**
+ * Featured work. These are stand-ins using stock photographs, and the page labels each one
+ * "Sample". Replace them with real Akshaya projects and remove `sample` before launch.
+ */
+export const works: ({ kind: "Project" | "Reel" | "Design"; title: string; sample?: boolean } & (
+  { film: FilmName } | { photo: PhotoName }
+))[] = [
+  { kind: "Reel", title: "Sunset story", film: "film", sample: true },
+  { kind: "Project", title: "Studio product shoot", photo: "set", sample: true },
+  { kind: "Design", title: "Colour identity", photo: "brand", sample: true },
+  { kind: "Project", title: "Product still life", photo: "desk", sample: true },
+  { kind: "Design", title: "Website wireframes", film: "wire", sample: true },
+  { kind: "Reel", title: "Colour in motion", film: "powder", sample: true },
+];
+
+/** Drawn from the site's own words. Please confirm before launch. */
+export const story = [
+  {
+    title: "Our mission",
+    text: "To connect businesses with talented creative professionals, and bring meaningful ideas to life.",
+  },
+  {
+    title: "Our vision",
+    text: "Limitless vision, infinite growth: a place where every idea can find the people it needs.",
+  },
+  {
+    title: "Our values",
+    text: "Collaboration at every step, care in every detail, and room for creative people to grow.",
+  },
+];
+
+/** `photo` follows the pointer over the list on a computer. */
+export const reasons: { title: string; text: string; photo: PhotoName }[] = [
   {
     title: "Access to creative professionals",
+    photo: "camera",
     text: "Meet people who practise their craft every day, across film, design, animation and web.",
   },
   {
     title: "Multiple creative services",
+    photo: "desk",
     text: "Shoot, edit, design and build through one network, so your work stays connected.",
   },
   {
     title: "Local talent connections",
+    photo: "team",
     text: "Work with people near you, who can be on location and understand your audience.",
   },
   {
     title: "Simplified project discovery",
+    photo: "plan",
     text: "One clear brief is all it takes to begin. No long searches, no guesswork.",
   },
   {
     title: "Creative collaboration",
+    photo: "table",
     text: "Ideas get better in good company. Stay close to the people making your work.",
   },
   {
     title: "Quality-focused execution",
+    photo: "shoot",
     text: "Care in the details, from the first conversation to the final file.",
   },
 ];

@@ -143,14 +143,17 @@ interface WaterColours {
   veil: number;
 }
 
-const colours: WaterColours = {
-  ground: "#bfdcf2",
-  shade: "#9cc9ea",
-  glint: "#e6f3fc",
-  sheets: ["#075a9b", "#6bae45", "#f2a000", "#d62d78", "#075a9b"],
-  strands: ["#d62d78", "#f2a000", "#6bae45", "#f2a000"],
-  veil: 1,
-};
+/** `ground` matches --ground in akshaya.css. */
+const palettes = {
+  mist: {
+    ground: "#e9e8f8",
+    shade: "#c6cbee",
+    glint: "#ffffff",
+    sheets: ["#075a9b", "#8db9f0", "#f5b69e", "#8db9f0", "#075a9b"],
+    strands: ["#f5b69e", "#8db9f0", "#f5b69e", "#8db9f0"],
+    veil: 1,
+  },
+} satisfies Record<string, WaterColours>;
 
 const toRgb = (hex: string) =>
   [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255);
@@ -163,8 +166,9 @@ export function heroPose(aspect: number): Pick<WaterParams, "ox" | "oy" | "angle
 export function createWater(
   canvas: HTMLCanvasElement,
   initial: WaterParams,
-  { still = false }: { still?: boolean } = {},
+  { still = false, on = "mist" }: { still?: boolean; on?: keyof typeof palettes } = {},
 ): Water | null {
+  const colours = palettes[on];
   const gl = canvas.getContext("webgl2", {
     antialias: false,
     alpha: false,

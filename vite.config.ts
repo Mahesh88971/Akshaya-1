@@ -6,6 +6,13 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// Local secrets for the server (see .env.example). In production the host provides them.
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  // No local file: the enquiry endpoint reports that it is not configured.
+}
+
 export default defineConfig({
   nitro: {
     preset: "vercel",

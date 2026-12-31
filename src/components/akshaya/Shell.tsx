@@ -3,15 +3,15 @@ import { useEffect, useLayoutEffect, useState, type ReactNode, type Ref } from "
 
 import logoFull from "@/assets/brand/akshaya-logo-tagline.svg";
 import { Header } from "./Header";
-import { contact } from "./content";
+import { contact, services } from "./content";
 import { chooseMotion, prefersStill } from "./motion";
 import { pages } from "./pages";
-import { ButtonLink } from "./parts";
+import { ButtonLink, WhatsApp } from "./parts";
 import { followTouch } from "./touch";
 
 export const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** Reveals `.rv` blocks and feeds scroll position to `[data-progress]` as --p. */
+/** Reveals `.rv` blocks, opens `.opens` pictures, and feeds scroll position to `[data-progress]` as --p. */
 function useScrollMotion() {
   useEffect(() => {
     document.documentElement.classList.add("has-motion");
@@ -25,7 +25,7 @@ function useScrollMotion() {
       },
       { rootMargin: "0px 0px -8% 0px" },
     );
-    document.querySelectorAll(".rv").forEach((el) => sight.observe(el));
+    document.querySelectorAll(".rv, .opens, .opens-wide").forEach((el) => sight.observe(el));
 
     const tracked = [...document.querySelectorAll<HTMLElement | SVGElement>("[data-progress]")];
     let queued = 0;
@@ -98,12 +98,25 @@ export function Shell({ children, phase = "open", logoRef, overlay }: Props) {
               </Link>
             ))}
           </nav>
+          <nav aria-label="Services">
+            {services.map((service) => (
+              <Link key={service.id} to="/services" hash={service.id}>
+                {service.title}
+              </Link>
+            ))}
+          </nav>
           <div className="footer-contact">
             {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
             {contact.phone && (
               <a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}>{contact.phone}</a>
             )}
             {contact.address && <address>{contact.address}</address>}
+            <WhatsApp />
+            {contact.social.map(({ label, url }) => (
+              <a key={url} href={url} target="_blank" rel="noreferrer">
+                {label}
+              </a>
+            ))}
             <ButtonLink to="/contact">Start a Project</ButtonLink>
           </div>
         </div>

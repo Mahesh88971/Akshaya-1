@@ -14,8 +14,6 @@ import brand from "@/assets/photos/brand.jpg";
 import brandSmall from "@/assets/photos/brand-small.jpg";
 import web from "@/assets/photos/web.jpg";
 import webSmall from "@/assets/photos/web-small.jpg";
-import studio from "@/assets/photos/studio.jpg";
-import studioSmall from "@/assets/photos/studio-small.jpg";
 import team from "@/assets/photos/team.jpg";
 import teamSmall from "@/assets/photos/team-small.jpg";
 import plan from "@/assets/photos/plan.jpg";
@@ -28,8 +26,10 @@ import code from "@/assets/photos/code.jpg";
 import codeSmall from "@/assets/photos/code-small.jpg";
 import desk from "@/assets/photos/desk.jpg";
 import deskSmall from "@/assets/photos/desk-small.jpg";
-import hello from "@/assets/photos/hello.jpg";
-import helloSmall from "@/assets/photos/hello-small.jpg";
+import set from "@/assets/photos/set.jpg";
+import setSmall from "@/assets/photos/set-small.jpg";
+import table from "@/assets/photos/table.jpg";
+import tableSmall from "@/assets/photos/table-small.jpg";
 
 export const photos = {
   shoot: {
@@ -80,14 +80,6 @@ export const photos = {
     focus: "50% 50%",
     alt: "A developer in a blue hoodie writing code at a large screen",
   },
-  studio: {
-    src: studio,
-    small: studioSmall,
-    width: 1500,
-    height: 994,
-    focus: "65% 60%",
-    alt: "A photographer at work in a wide white studio",
-  },
   team: {
     src: team,
     small: teamSmall,
@@ -136,13 +128,21 @@ export const photos = {
     focus: "35% 50%",
     alt: "A film camera resting on an orange notebook on a white desk",
   },
-  hello: {
-    src: hello,
-    small: helloSmall,
-    width: 1500,
-    height: 1000,
-    focus: "40% 50%",
-    alt: "A person using a phone beside an open laptop",
+  set: {
+    src: set,
+    small: setSmall,
+    width: 1600,
+    height: 900,
+    focus: "72% 50%",
+    alt: "A photographer shooting a pink handbag on a yellow studio backdrop",
+  },
+  table: {
+    src: table,
+    small: tableSmall,
+    width: 1280,
+    height: 720,
+    focus: "50% 50%",
+    alt: "People planning a design together around a table",
   },
 };
 

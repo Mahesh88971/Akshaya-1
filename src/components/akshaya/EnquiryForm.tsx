@@ -1,7 +1,14 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 
-import { contact, services } from "./content";
-import { Button } from "./parts";
+import {
+  enquiryErrors,
+  enquirySchema,
+  serviceOptions,
+  TRAP,
+  type EnquiryErrors,
+  type EnquiryField,
+} from "@/lib/enquiry";
+import { Button, WhatsApp } from "./parts";
 
 export type Role = "business" | "creative";
 
@@ -12,117 +19,137 @@ interface Props {
   onChosen: (chosen: string[]) => void;
 }
 
-type Outcome = "sent" | "mail" | "offline" | "failed";
-type Errors = Partial<Record<"name" | "email" | "message", string>>;
+type Failure = "failed" | "too-many";
 
-const outcomes: Record<Outcome, { title: string; text: string }> = {
-  sent: {
-    title: "Thank you. Your message is with us.",
-    text: "We will read it carefully and reply to the email address you gave.",
-  },
-  mail: {
-    title: "Your message is ready to send.",
-    text: "We have opened it in your email app. Press send there and it will reach us.",
-  },
-  offline: {
-    title: "Your brief is written, but not sent.",
-    text: "Online enquiries are not open yet. Copy your brief to keep it safe.",
-  },
-  failed: {
-    title: "That did not go through.",
-    text: "Nothing you wrote has been lost. Check your connection and try again, or copy your brief.",
-  },
+const failures: Record<Failure, string> = {
+  failed: "Something went wrong while submitting your brief. Please try again.",
+  "too-many": "You have sent several briefs in a short time. Please try again in a few minutes.",
 };
 
+/** Longer than the server waits for the email provider, so its answer arrives first. */
+const PATIENCE = 20_000;
+
+/** The fields in the order they appear, to move to the first one that needs attention. */
+const order: EnquiryField[] = [
+  "name",
+  "email",
+  "phone",
+  "company",
+  "location",
+  "services",
+  "budget",
+  "timeline",
+  "message",
+];
+
 export function EnquiryForm({ role, onRole, chosen, onChosen }: Props) {
-  const [errors, setErrors] = useState<Errors>({});
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const [brief, setBrief] = useState("");
+  const [errors, setErrors] = useState<EnquiryErrors>({});
+  const [sent, setSent] = useState(false);
+  const [failure, setFailure] = useState<Failure | null>(null);
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const sending = useRef(false);
   const note = useRef<HTMLDivElement>(null);
+  const business = role === "business";
 
   useEffect(() => {
-    if (outcome) note.current?.focus();
-  }, [outcome]);
+    if (sent) note.current?.focus();
+  }, [sent]);
 
-  const toggle = (title: string) =>
+  const toggle = (title: string) => {
     onChosen(chosen.includes(title) ? chosen.filter((t) => t !== title) : [...chosen, title]);
+    setErrors(({ services: _, ...rest }) => rest);
+  };
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (sending.current) return;
     const form = event.currentTarget;
     const data = new FormData(form);
-    const read = (key: string) => String(data.get(key) ?? "").trim();
-    const name = read("name");
-    const email = read("email");
-    const phone = read("phone");
-    const message = read("message");
+    const read = (key: string) => String(data.get(key) ?? "");
 
-    const found: Errors = {};
-    if (!name) found.name = "Please tell us your name.";
-    if (!/^\S+@\S+\.\S+$/.test(email))
-      found.email = "Please enter an email address we can reply to.";
-    if (!message)
-      found.message =
-        role === "business"
-          ? "A sentence or two about your idea is enough."
-          : "A sentence or two about your work is enough.";
-    setErrors(found);
-    const first = Object.keys(found)[0];
-    if (first) {
-      form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    const refuse = (found: EnquiryErrors) => {
+      setErrors(found);
+      const first = order.find((key) => found[key]);
+      if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    };
+
+    setFailure(null);
+    const checked = enquirySchema.safeParse({
+      role,
+      name: read("name"),
+      email: read("email"),
+      phone: read("phone"),
+      company: read("company"),
+      location: read("location"),
+      services: serviceOptions.filter((title) => chosen.includes(title)),
+      budget: read("budget"),
+      timeline: read("timeline"),
+      message: read("message"),
+    });
+    if (!checked.success) {
+      refuse(enquiryErrors(checked.error));
       return;
     }
+    setErrors({});
 
-    const details = [
-      `From: ${name} (${role === "business" ? "business" : "creative professional"})`,
-      `Email: ${email}`,
-      phone && `Phone: ${phone}`,
-      chosen.length > 0 && `Services: ${chosen.join(", ")}`,
-    ].filter(Boolean);
-    const text = `${details.join("\n")}\n\n${message}`;
-    setBrief(text);
-
-    if (contact.endpoint) {
-      setBusy(true);
-      try {
-        const response = await fetch(contact.endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ role, name, email, phone, services: chosen, message }),
-        });
-        setOutcome(response.ok ? "sent" : "failed");
-      } catch {
-        setOutcome("failed");
-      } finally {
-        setBusy(false);
+    sending.current = true;
+    setBusy(true);
+    try {
+      const response = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...checked.data, [TRAP]: read(TRAP) }),
+        signal: AbortSignal.timeout(PATIENCE),
+      });
+      const result = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        fields?: EnquiryErrors;
+      } | null;
+      if (response.ok && result?.ok) {
+        form.reset();
+        onChosen([]);
+        setSent(true);
+      } else if (result?.fields) {
+        refuse(result.fields);
+      } else {
+        setFailure(response.status === 429 ? "too-many" : "failed");
       }
-    } else if (contact.email) {
-      const subject = role === "business" ? "New project enquiry" : "Joining the creative network";
-      window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-      setOutcome("mail");
-    } else {
-      setOutcome("offline");
+    } catch {
+      setFailure("failed");
+    } finally {
+      sending.current = false;
+      setBusy(false);
     }
   }
 
-  const describe = (key: keyof Errors) =>
-    errors[key] ? { "aria-invalid": true, "aria-describedby": `enquiry-${key}-error` } : {};
-  const problem = (key: keyof Errors) =>
+  const problem = (key: EnquiryField) =>
     errors[key] && (
       <p className="field-error" id={`enquiry-${key}-error`}>
         {errors[key]}
       </p>
     );
+  const field = (key: EnquiryField, label: string, rest: InputHTMLAttributes<HTMLInputElement>) => (
+    <div className="field">
+      <input
+        id={`enquiry-${key}`}
+        name={key}
+        placeholder=" "
+        {...rest}
+        {...(errors[key] && { "aria-invalid": true, "aria-describedby": `enquiry-${key}-error` })}
+      />
+      <label htmlFor={`enquiry-${key}`}>{label}</label>
+      {problem(key)}
+    </div>
+  );
 
   return (
     <div className="enquiry">
       <form
         noValidate
         onSubmit={submit}
-        inert={outcome !== null}
-        className={outcome ? "is-away" : undefined}
+        inert={sent}
+        aria-busy={busy}
+        className={sent ? "is-away" : undefined}
       >
         <fieldset className="switch">
           <legend className="sr">I am</legend>
@@ -132,103 +159,92 @@ export function EnquiryForm({ role, onRole, chosen, onChosen }: Props) {
                 type="radio"
                 name="role"
                 checked={role === value}
-                onChange={() => onRole(value)}
+                onChange={() => {
+                  onRole(value);
+                  setErrors({});
+                }}
               />
               <span>{value === "business" ? "I have a project" : "I am a creative"}</span>
             </label>
           ))}
         </fieldset>
         <div className="pair">
-          <div className="field">
-            <input
-              id="enquiry-name"
-              name="name"
-              autoComplete="name"
-              placeholder=" "
-              {...describe("name")}
-            />
-            <label htmlFor="enquiry-name">Your name</label>
-            {problem("name")}
-          </div>
-          <div className="field">
-            <input
-              id="enquiry-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder=" "
-              {...describe("email")}
-            />
-            <label htmlFor="enquiry-email">Email</label>
-            {problem("email")}
-          </div>
+          {field("name", "Your name", { autoComplete: "name", required: true })}
+          {field("email", "Email", { type: "email", autoComplete: "email", required: true })}
+          {field("phone", "Phone (optional)", { type: "tel", autoComplete: "tel" })}
+          {field("location", "Location (optional)", { autoComplete: "address-level2" })}
         </div>
-        <div className="field">
-          <input id="enquiry-phone" name="phone" type="tel" autoComplete="tel" placeholder=" " />
-          <label htmlFor="enquiry-phone">Phone, if you prefer a call</label>
-        </div>
-        <fieldset className="chips">
+        {business &&
+          field("company", "Company or organisation (optional)", { autoComplete: "organization" })}
+        <fieldset
+          className="chips"
+          aria-describedby={errors.services ? "enquiry-services-error" : undefined}
+        >
           <legend>
-            {role === "business" ? "What would you like to create?" : "What do you do?"}
+            {business
+              ? "What would you like to create? Choose all that apply."
+              : "What do you do? Choose all that apply."}
           </legend>
-          {services.map((s) => (
-            <label key={s.id}>
+          {serviceOptions.map((title) => (
+            <label key={title}>
               <input
                 type="checkbox"
-                checked={chosen.includes(s.title)}
-                onChange={() => toggle(s.title)}
+                name="services"
+                value={title}
+                checked={chosen.includes(title)}
+                onChange={() => toggle(title)}
               />
-              <span>{s.title}</span>
+              <span>{title}</span>
             </label>
           ))}
+          {problem("services")}
         </fieldset>
+        {business && (
+          <div className="pair">
+            {field("budget", "Budget (optional)", {})}
+            {field("timeline", "Timeline (optional)", {})}
+          </div>
+        )}
         <div className="field">
           <textarea
             id="enquiry-message"
             name="message"
             rows={4}
             placeholder=" "
-            {...describe("message")}
+            required
+            {...(errors.message && {
+              "aria-invalid": true,
+              "aria-describedby": "enquiry-message-error",
+            })}
           />
           <label htmlFor="enquiry-message">
-            {role === "business" ? "Tell us about your idea" : "Tell us about your work"}
+            {business ? "Tell us about your idea" : "Tell us about your work"}
           </label>
           {problem("message")}
         </div>
-        <Button type="submit" disabled={busy}>
-          {busy ? "Sending" : role === "business" ? "Send Your Brief" : "Introduce Yourself"}
-        </Button>
+        <div className="sr" aria-hidden="true">
+          <label htmlFor="enquiry-trap">Leave this empty</label>
+          <input id="enquiry-trap" name={TRAP} tabIndex={-1} autoComplete="off" />
+        </div>
+        <div className="form-end">
+          <div role="alert">{failure && <p className="form-failure">{failures[failure]}</p>}</div>
+          <Button type="submit" disabled={busy} busy={busy}>
+            {busy ? "Sending Your Brief..." : business ? "Send Your Brief" : "Introduce Yourself"}
+          </Button>
+          <WhatsApp />
+        </div>
       </form>
 
-      {outcome && (
+      {sent && (
         <div className="outcome" ref={note} tabIndex={-1} role="status">
           <svg viewBox="0 0 120 60" aria-hidden="true">
             <path d="M4 34C24 10 40 54 60 34S96 14 116 30" pathLength={1} />
           </svg>
-          <h3>{outcomes[outcome].title}</h3>
-          <p>{outcomes[outcome].text}</p>
+          <h3>Thank you.</h3>
+          <p>Your brief has been submitted successfully. Our team will get back to you shortly.</p>
           <div className="outcome-actions">
-            {(outcome === "offline" || outcome === "failed") && (
-              <Button
-                onClick={() => {
-                  navigator.clipboard.writeText(brief).then(
-                    () => setCopied(true),
-                    () => setCopied(false),
-                  );
-                }}
-              >
-                {copied ? "Copied" : "Copy Your Brief"}
-              </Button>
-            )}
-            <button
-              type="button"
-              className="text-link"
-              onClick={() => {
-                setOutcome(null);
-                setCopied(false);
-              }}
-            >
-              Back to the form
+            <button type="button" className="text-link" onClick={() => setSent(false)}>
+              Send another brief
             </button>
           </div>
         </div>

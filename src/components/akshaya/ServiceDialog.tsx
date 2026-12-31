@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { Service } from "./content";
-import { Button, Photo } from "./parts";
+import { Loop } from "./Loop";
+import { Button } from "./parts";
 
 interface Props {
   service: Service | null;
@@ -46,7 +47,7 @@ export function ServiceDialog({ service, onClose, onStart }: Props) {
     >
       <div className="sheet-body">
         <div className="sheet-art">
-          <Photo name={service.id} />
+          <Loop name={service.film} />
         </div>
         <div className="sheet-copy">
           <h2 id="sheet-title">{service.title}</h2>

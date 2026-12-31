@@ -1718,6 +1718,7 @@ html.is-locked {
 
 .footer {
   padding-block: clamp(56px, 7vw, 110px) 26px;
+  background-color: color-mix(in srgb, var(--peach) 28%, var(--ground));
 }
 .footer-grid {
   display: grid;
